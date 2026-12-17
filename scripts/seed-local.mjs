@@ -7,7 +7,7 @@
  * are invented, and the SyncRun row is what stops the page rendering its
  * "waiting for Kitsas" state over them.
  *
- *   node --env-file=.env.local scripts/seed-local.mjs
+ *   pnpm db:seed
  *
  * Refuses to run against anything but a local database, because the tables it
  * clears include Budget, which is the one table production cannot rebuild.

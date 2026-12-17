@@ -5,7 +5,7 @@
  * Hub upload (POST /v1/vouchers) so Tukki's own read-only client stays read-only.
  * It refuses to run against api.kitsas.fi.
  *
- *   node --env-file=.env.local scripts/seed-kitsas-test.mjs
+ *   node --env-file=.env scripts/seed-kitsas-test.mjs
  */
 const hub = (process.env.KITSAS_HUB_URL || '').replace(/\/$/, '');
 if (!hub.includes('test-api.kitsas.fi')) {

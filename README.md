@@ -4,23 +4,26 @@ Realtime budget tracking: upload a planned budget, then compare it with read-onl
 
 ## Run locally
 
-1. Start PostgreSQL with `docker compose up -d postgres`.
-2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, and `AUTH_GOOGLE_SECRET`.
-3. Create the schema with `pnpm prisma migrate deploy`.
-4. Run `pnpm dev`.
+Needs Node.js 26, Docker and pnpm (`npm install -g pnpm`; it switches to the version pinned in `package.json` by itself).
+
+```bash
+pnpm install
+cp .env.example .env            # works as is
+docker compose up -d --wait     # Postgres on localhost:5436
+pnpm prisma migrate deploy      # create the schema
+pnpm db:seed                    # two years of sample data and the dev user
+pnpm dev                        # http://localhost:3000
+```
+
+Then sign in on `/login` as `admin@example.com`. Keep the settings in `.env`, not `.env.local`: the Prisma CLI reads only `.env`.
 
 The included Postgres container is exposed at `127.0.0.1:5436`, so it can run alongside Klapi’s database on port 5432.
 
 ### Signing in without Google
 
-Google OAuth cannot be exercised against a throwaway local database, which leaves the dashboard — the whole app — unreachable from a laptop. Setting `TUKKI_DEV_LOGIN=1` in `.env.local` adds a second sign-in to `/login` that takes an email address and no password:
+Google OAuth cannot be exercised against a throwaway local database, which leaves the dashboard — the whole app — unreachable from a laptop. `TUKKI_DEV_LOGIN="1"`, which `.env.example` sets, adds a second sign-in to `/login` that takes an email address and no password. It only admits an existing user, and `pnpm db:seed` writes one: `TUKKI_SEED_EMAIL`, an admin.
 
-```
-TUKKI_DEV_LOGIN="1"
-node --env-file=.env.local scripts/seed-local.mjs   # writes the user it signs in as
-```
-
-The seed fills the database with two years of a plausible association: sections, income and expense lines, an unmapped account or two, and enough bookings for the comparison column and the per-line chart to have something to draw. It refuses to run against anything but `localhost`, and it deletes budgets — never point it at production.
+The seed also fills the database with two years of a plausible association: sections, income and expense lines, an unmapped account or two, and enough bookings for the comparison column and the per-line chart to have something to draw. It refuses to run against anything but `localhost`, and it deletes budgets — never point it at production.
 
 The sign-in itself is gated twice: `NODE_ENV !== 'production'`, which `next build` fixes for any deploy, **and** the explicit `TUKKI_DEV_LOGIN`. When either gate is closed the provider is not registered at all, so there is no endpoint to probe. See `devLoginEnabled` in `lib/auth.ts`.
 
